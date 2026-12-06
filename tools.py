@@ -1,5 +1,6 @@
 import json
 import os
+import asyncio
 
 from dotenv import load_dotenv
 from tavily import AsyncTavilyClient
@@ -9,18 +10,38 @@ load_dotenv()
 search_client = AsyncTavilyClient(api_key=os.environ["TAVILY_API_KEY"])
 
 
-# Define the tool function
+# Define the tool function - Naive Version
+# async def web_search(query: str) -> str:
+#     print(f"web search query is {query}")
+
+#     response = await search_client.search(
+#         query=query,
+#         search_depth="basic",
+#         max_results=5
+#     )
+
+#     # Each result has a title, url and content snippet
+#     return json.dumps(response["results"])
+
+
+# Implement Retry 
 async def web_search(query: str) -> str:
-    print(f"web search query is {query}")
+    max_attempt = 3
+    
+    for attempt in range(max_attempt):
+        try: 
+            respnose = await search_client.search(
+                query=query,
+                search_depth="basic",
+                max_results=5
+            )
+        except (ConnectionError, TimeoutError) as e:
+            if attempt == max_attempt-1:
+                raise
+            
+            await asyncio.sleep(2)
 
-    response = await search_client.search(
-        query=query,
-        search_depth="basic",
-        max_results=5
-    )
 
-    # Each result has a title, url and content snippet
-    return json.dumps(response["results"])
 
 
 # Define a tool schema for LLM interpretation
