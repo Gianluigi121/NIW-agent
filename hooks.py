@@ -1,6 +1,6 @@
 import asyncio
 import inspect
-
+from permissions import check_permission
 
 # Hook callback
 def log_result(call):
@@ -15,6 +15,8 @@ HOOK_REGISTRY = {
     "end_llm": []
 }
 
+def register_hook(event, callback):
+    HOOK_REGISTRY[event].append(callback)
 
 
 async def trigger_hook(event, *args):
@@ -24,6 +26,7 @@ async def trigger_hook(event, *args):
         
         if inspect.isawaitable(result):
             await result
+            
     
 
 

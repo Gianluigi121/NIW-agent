@@ -1,6 +1,8 @@
 import asyncio
 
 from agent import run_agent
+from hooks import *
+from permissions import *
 
 RESEARCHER_INSTRUCTIONS = """
 You are an academic researcher profile agent.
@@ -53,4 +55,5 @@ if __name__ == "__main__":
     Known paper title: <paper title>
     Affiliation (optional): <institution>
     """
+    register_hook("before_tool", check_permission)
     print(asyncio.run(run_agent(RESEARCHER_INSTRUCTIONS, question)))
